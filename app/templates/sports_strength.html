@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block safety_callout %}{% endblock %}
+
+{% block content %}
+<main class="sports-page">
+  <header class="sports-hero">
+    <div>
+      <p class="eyebrow">Team strength</p>
+      <h1>{{ heading }}</h1>
+      <p class="muted">These are Yoyosup ratings from game scores, not the AP poll. SRS is points versus an average team. In football a win counts as 7 to 24 points, and teams outside the major group share one rating. Basketball leaves out non-Division I games.</p>
+    </div>
+    <a class="sports-scores-link" href="/sports/{{ active_league }}">Scores</a>
+  </header>
+
+  {% include "_sports_nav.html" %}
+
+  {% if strength.seasons or strength.weeks %}
+  <div class="strength-filters">
+    {% if strength.seasons %}
+    <nav class="sports-polls strength-filter-row" aria-label="Season">
+      <span class="strength-filter-label">Season</span>
+      {% for s in strength.seasons %}
+        <a href="/sports/{{ active_league }}/ratings?season={{ s }}{% if strength.beta %}&amp;beta=1{% endif %}"{% if strength.season == s %} aria-current="page"{% endif %}>{{ s }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% if strength.weeks %}
+    <nav class="sports-polls strength-filter-row" aria-label="Week">
+      <span class="strength-filter-label">Week</span>
+      {% for w in strength.weeks %}
+        <a href="/sports/{{ active_league }}/ratings?{% if strength.season is not none %}season={{ strength.season }}&amp;{% endif %}week={{ w }}{% if strength.beta %}&amp;beta=1{% endif %}"{% if strength.week == w %} aria-current="page"{% endif %}>{% if strength.sport == "basketball" and w == 0 %}Full season{% else %}Week {{ w }}{% endif %}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="strength-beta">
+    <label class="strength-beta-label strength-beta-label--enabled">
+      <input type="checkbox" name="beta" id="beta-toggle"{% if strength.beta %} checked{% endif %}>
+      <span>Player Impact (beta)</span>
+    </label>
+    {% if strength.beta %}
+    <span class="strength-beta-note">Showing ratings with marked players out.</span>
+    {% endif %}
+  </div>
+
+  {% if strength.beta and strength.available %}
+  <div class="impact-panel">
+    <form class="impact-form" method="post" action="/sports/{{ active_league }}/ratings/impact">
+      <input type="hidden" name="season" value="{{ strength.season }}">
+      <input type="hidden" name="week" value="{{ strength.week }}">
+      <select name="school" required>
+        <option value="">Team…</option>
+        {% for row in strength.rows %}
+        <option value="{{ row.school }}">{{ row.school }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="player_name" placeholder="Player name" required maxlength="80">
+      <input type="text" name="position" placeholder="Pos">
+      <input type="number" name="epa_pct" placeholder="EPA %" min="0" max="40" step="any" required>
+      <input type="hidden" name="is_out" value="1">
+      <button type="submit" class="impact-submit">Mark out</button>
+    </form>
+
+    {% set outs_active = strength.outs | selectattr("is_out") | list %}
+    {% if outs_active %}
+    <ul class="impact-outs">
+      {% for entry in outs_active %}
+      <li class="impact-out-item">
+        <span class="impact-out-info">{{ entry.school }} — {{ entry.player_name }}{% if entry.position %} ({{ entry.position }}){% endif %} · {{ entry.epa_contribution_pct }}%</span>
+        <form method="post" action="/sports/{{ active_league }}/ratings/impact" class="impact-playing-form">
+          <input type="hidden" name="season" value="{{ strength.season }}">
+          <input type="hidden" name="week" value="{{ strength.week }}">
+          <input type="hidden" name="school" value="{{ entry.school }}">
+          <input type="hidden" name="player_name" value="{{ entry.player_name }}">
+          <input type="hidden" name="position" value="{{ entry.position or '' }}">
+          <input type="hidden" name="epa_pct" value="{{ entry.epa_contribution_pct }}">
+          <input type="hidden" name="is_out" value="0">
+          <button type="submit" class="impact-playing-btn">Playing</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if not strength.available %}
+    <p class="sports-notice" role="status">{{ strength.notice or "Ratings are not ready yet." }}</p>
+  {% else %}
+    <section class="sports-section" aria-labelledby="strength-heading">
+      <div class="sports-section-heading">
+        <h2 id="strength-heading">Strength ratings{% if strength.season %} · {{ strength.season }}{% endif %}</h2>
+        <span>{% if strength.week is not none %}{% if strength.sport == "basketball" and strength.week == 0 %}Full season{% else %}Week {{ strength.week }}{% endif %} · {% endif %}{{ strength.rows|length }} teams</span>
+      </div>
+      <label class="strength-find">
+        Find a team
+        <input type="search" id="strength-find" placeholder="School name" autocomplete="off">
+      </label>
+      <div class="strength-table-wrap">
+        <table class="strength-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-rank" aria-sort="none">
+                <button type="button" class="strength-sort-btn" data-sort-key="rank" data-sort-type="num" data-default-dir="asc">
+                  <span>Rk</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" class="col-team" aria-sort="none">
+                <button type="button" class="strength-sort-btn" data-sort-key="team" data-sort-type="str" data-default-dir="asc">
+                  <span>Team</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" class="col-num" aria-sort="none">
+                <button type="button" class="strength-sort-btn" data-sort-key="wl" data-sort-type="wl" data-default-dir="desc">
+                  <span>W-L</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" class="col-num" aria-sort="descending">
+                <button type="button" class="strength-sort-btn is-sorted" data-sort-key="srs" data-sort-type="num" data-default-dir="desc">
+                  <span>SRS</span><span class="sort-indicator" aria-hidden="true">▼</span>
+                </button>
+              </th>
+              <th scope="col" class="col-num" aria-sort="none">
+                <button type="button" class="strength-sort-btn" data-sort-key="elo" data-sort-type="num" data-default-dir="desc">
+                  <span>Elo</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" class="col-num" aria-sort="none">
+                <button type="button" class="strength-sort-btn" data-sort-key="massey" data-sort-type="num" data-default-dir="desc">
+                  <span>Massey</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" class="col-num" aria-sort="none">
+                <button type="button" class="strength-sort-btn" data-sort-key="colley" data-sort-type="num" data-default-dir="desc">
+                  <span>Colley</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" class="col-num" aria-sort="none">
+                <button type="button" class="strength-sort-btn" data-sort-key="sos" data-sort-type="num" data-default-dir="desc">
+                  <span>SOS</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" class="col-num" aria-sort="none">
+                <button type="button" class="strength-sort-btn" data-sort-key="sor" data-sort-type="num" data-default-dir="desc">
+                  <span>SOR</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in strength.rows %}
+            {% set unadj = row.get("_unadjusted") if row.get("_unadjusted") else {} %}
+            <tr
+              data-rank="{{ loop.index }}"
+              data-team="{{ row.school }}"
+              data-wins="{{ row.wins if row.wins is not none else '' }}"
+              data-losses="{{ row.losses if row.losses is not none else '' }}"
+              data-srs="{{ row.srs if row.srs is not none else '' }}"
+              data-elo="{{ row.elo if row.elo is not none else '' }}"
+              data-massey="{{ row.massey if row.massey is not none else '' }}"
+              data-colley="{{ row.colley if row.colley is not none else '' }}"
+              data-sos="{{ row.sos if row.sos is not none else '' }}"
+              data-sor="{{ row.sor if row.sor is not none else '' }}"
+            >
+              <td class="col-rank">{{ loop.index }}</td>
+              <th scope="row" class="col-team">
+                <div class="strength-team">
+                  {% if row.logo %}
+                    <img class="rank-team-logo" src="{{ row.logo }}" alt="" title="{{ row.school }}" width="24" height="24" loading="lazy" decoding="async" onerror="this.style.display='none'">
+                  {% endif %}
+                  <div class="strength-team-meta">
+                    <span class="strength-team-line">
+                      <span class="strength-school">{{ row.school }}</span>
+                      {% if row.conference %}<span class="strength-conf">{{ row.conference }}</span>{% endif %}
+                    </span>
+                    {% set spark_vals = row.spark | reject("none") | list if row.spark else [] %}
+                    {% if row.spark_points %}
+                      <svg class="strength-sparkline" viewBox="0 0 72 16" width="72" height="16" role="img" aria-label="SRS by week">
+                        <title>{% for v in spark_vals %}{{ "%.1f"|format(v) }}{% if not loop.last %} · {% endif %}{% endfor %}</title>
+                        <polyline points="{{ row.spark_points }}" />
+                      </svg>
+                    {% elif spark_vals %}
+                      <span class="strength-spark" title="SRS by week">{% for v in spark_vals %}{{ "%.1f"|format(v) }}{% if not loop.last %} · {% endif %}{% endfor %}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </th>
+              <td class="col-num">{% if row.wins is not none and row.losses is not none %}{{ row.wins }}-{{ row.losses }}{% else %}—{% endif %}</td>
+              <td class="col-num col-primary"{% if unadj %} title="Unadjusted {{ '%.1f'|format(unadj.srs) }}"{% endif %}>{{ "%.1f"|format(row.srs) if row.srs is not none else "—" }}</td>
+              <td class="col-num"{% if unadj %} title="Unadjusted {{ '%.1f'|format(unadj.elo) }}"{% elif row.elo_peak is not none %} title="Peak {{ '%.1f'|format(row.elo_peak) }}"{% endif %}>{{ "%.1f"|format(row.elo) if row.elo is not none else "—" }}</td>
+              <td class="col-num"{% if unadj %} title="Unadjusted {{ '%.1f'|format(unadj.massey) }}"{% endif %}>{{ "%.1f"|format(row.massey) if row.massey is not none else "—" }}</td>
+              <td class="col-num"{% if unadj %} title="Unadjusted {{ '%.3f'|format(unadj.colley) }}"{% endif %}>{{ "%.3f"|format(row.colley) if row.colley is not none else "—" }}</td>
+              <td class="col-num">{{ "%.1f"|format(row.sos) if row.sos is not none else "—" }}</td>
+              <td class="col-num">{{ "%.3f"|format(row.sor) if row.sor is not none else "—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="sr-only" data-strength-status role="status" aria-live="polite"></p>
+    </section>
+  {% endif %}
+
+  {% if news_query %}
+  <section class="sports-news" data-sports-news data-news-league="{{ active_league }}" data-news-more="/search?q={{ news_query | urlencode }}">
+    <div class="sports-section-heading">
+      <h2>News</h2>
+      <a href="/search?q={{ news_query | urlencode }}">More {{ news_query }} news</a>
+    </div>
+    <ul class="sports-headlines" hidden></ul>
+  </section>
+  {% endif %}
+
+  <footer class="sports-source">
+    Computed from completed games. Forfeits are left out. Without a CollegeFootballData key, scores come from the public ESPN scoreboard.
+  </footer>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/sports-ratings.js?v={{ app_version }}" defer></script>
+{% if news_query %}
+<script src="/static/sports.js?v={{ app_version }}" defer></script>
+{% endif %}
+{% endblock %}

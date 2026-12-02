@@ -189,6 +189,58 @@ Analytics: `sports_team_star` fires on star (not unstar). No `sports_view` — p
 
 ---
 
+## S8 — College strength ratings (math) — **shipped 2026-12-01**
+
+**Goal:** SRS, Elo, Massey, Colley, SOS, and SOR from completed games, tested against closed-form cases. Football SRS follows the published Sports-Reference rule: a win counts as 7 to 24 points, non-major opponents share one rating, and zero is an average FBS team.
+
+**User-visible:** none until S10.
+
+**Contract:** `app/ratings/CONTRACT.md`. Owner this sprint: Claude (`srs.py`, `elo.py`, `massey.py`, `colley.py`, `tests/test_ratings_math.py`).
+
+**Out of scope:** HTTP, pages, live API calls.
+
+---
+
+## S9 — Ratings data and refresh — **shipped 2026-12-01**
+
+**Goal:** Store raw CollegeFootballData / CollegeBasketballData responses, then recompute a week snapshot. Idempotent. No key → log and exit, page stays empty.
+
+**User-visible:** none until S10. Cron script only; do not install the crontab until a `CFBD_API_KEY` is in the news env.
+
+**Contract:** `app/ratings/CONTRACT.md`. Owner this sprint: Codex (`api_client.py`, `db.py`, `pipeline.py`, `service.py`, `scripts/ratings-refresh.py`, `tests/test_ratings_pipeline.py`).
+
+---
+
+## S10 — Ratings menu on Sports — **shipped 2026-12-01**
+
+**Goal:** CFB and men’s CBB get **Scores / Top 25 / Ratings**. `/sports/cfb/ratings` and `/sports/mcbb/ratings`. Logos with a native `title` tooltip. Sortable table. Empty state when the database has no snapshot.
+
+**User-visible:** yes, once the route is wired. What’s New on news at ship time, not before the page renders.
+
+**Owner:** agy for `sports_strength.html`, `sports-ratings.js`, and the ratings block in `style.css`. Grok wires `app/ratings/routes.py`, the nav link, and `main.py`.
+
+**Out of scope:** a `sports.yoyosup.com` host, Next.js, women’s CBB, betting.
+
+---
+
+## S11 — Player Impact beta — **shipped 2026-12-01**
+
+**Goal:** On the ratings page, turn on Player Impact (beta), mark a player out by hand, and see that team’s SRS, Elo, Massey, and Colley shrink. SOS and the record stay put. No login.
+
+**Depends on:** S8–S10. Owner: Claude.
+
+---
+
+## S12 — Ratings without a CollegeFootballData key — **shipped 2026-12-01**
+
+**Goal:** `/sports/cfb/ratings` and `/sports/mcbb/ratings` show a real board before anyone pastes `CFBD_API_KEY`. The refresh script reads ESPN’s public scoreboard (FBS by week, men’s Division I by day) and the same math as S8. A key still switches the fetch back to CollegeFootballData.
+
+**Also on the page:** a school search box, and an SRS sparkline when a team has more than one week.
+
+**Out of scope:** installing cron, women’s basketball, a `sports.yoyosup.com` host, deploy.
+
+---
+
 ## Fantasy NFL Football Sprints (`/sports/fantasy`)
 
 ### Sprint 1: League Foundation & Architecture — **shipped 2026-09-09**

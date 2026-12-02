@@ -3,6 +3,19 @@
   "site": "news",
   "entries": [
     {
+      "id": "college-strength-ratings",
+      "seq": 38,
+      "date": "2026-12-01",
+      "title": "College strength ratings",
+      "detail": "College football and men's basketball have a Ratings page next to Scores and Top 25. SRS is points versus an average team. In football a win counts as 7 to 24 points, the same margin Sports-Reference uses.",
+      "href": "https://news.yoyosup.com/sports/cfb/ratings",
+      "tags": [
+        "news",
+        "sports"
+      ],
+      "site": "news"
+    },
+    {
       "id": "sports-team-clubhouse",
       "seq": 37,
       "date": "2026-09-16",

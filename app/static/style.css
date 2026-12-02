@@ -2840,6 +2840,7 @@ li.card.story-card:hover {
 
 /* Sports — compact, score-first, and usable without client-side rendering. */
 .sports-page { display: grid; gap: 1.15rem; }
+.sports-page > * { min-width: 0; }
 .sports-hero { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .sports-hero h1 { margin: 0.15rem 0 0.35rem; }
 .eyebrow { margin: 0; color: var(--accent); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -4989,3 +4990,60 @@ li.card.story-card:hover {
   }
 }
 
+
+/* College ratings table */
+.strength-filters { display: grid; gap: 0.25rem; }
+.strength-filter-row { align-items: center; }
+.strength-filter-label { flex: 0 0 auto; margin-right: 0.15rem; color: var(--muted); font-size: 0.74rem; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; }
+.strength-beta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; padding: 0.55rem 0.85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--card, var(--panel)); font-size: 0.84rem; }
+.strength-beta-label { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--muted); font-weight: 650; cursor: not-allowed; }
+.strength-beta-label--enabled { color: var(--text); cursor: default; }
+.strength-beta-label--enabled input { cursor: pointer; }
+.strength-beta-label input:disabled { cursor: not-allowed; }
+.strength-beta-note { color: var(--muted); font-size: 0.78rem; }
+.strength-table-wrap { overflow-x: auto; overflow-y: auto; max-width: 100%; max-height: 75vh; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 13px; background: var(--card, var(--panel)); }
+.strength-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.strength-table th, .strength-table td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle; }
+.strength-table tbody tr:last-child th, .strength-table tbody tr:last-child td { border-bottom: 0; }
+.strength-table thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); color: var(--muted); font-size: 0.74rem; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; text-align: right; }
+.strength-table th.col-rank, .strength-table td.col-rank { text-align: center; width: 2.75rem; }
+.strength-table tbody td.col-rank { color: var(--accent); font-weight: 800; }
+.strength-table th.col-team { text-align: left; font-weight: 650; }
+.strength-table th.col-num, .strength-table td.col-num { text-align: right; }
+.strength-table td.col-primary { color: var(--text); font-weight: 800; }
+.strength-table tbody tr:hover td, .strength-table tbody tr:hover th { background: color-mix(in srgb, var(--accent) 5%, var(--card, var(--panel))); }
+.strength-sort-btn { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.25rem; margin: -0.15rem -0.25rem; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.strength-sort-btn:hover, .strength-sort-btn:focus-visible, .strength-sort-btn.is-sorted { color: var(--accent); }
+.strength-sort-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strength-sort-btn .sort-indicator { min-width: 0.65rem; font-size: 0.65rem; text-align: center; }
+.strength-team { display: flex; align-items: center; gap: 0.5rem; min-width: 10.5rem; }
+.strength-team-meta { display: grid; gap: 0.08rem; min-width: 0; }
+.strength-team-line { display: inline-flex; align-items: baseline; gap: 0.35rem; min-width: 0; }
+.strength-school { color: var(--text); font-weight: 750; }
+.strength-conf { color: var(--muted); font-size: 0.74rem; font-weight: 500; }
+.strength-spark { display: block; max-width: 14rem; overflow: hidden; color: var(--muted); font-size: 0.72rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.strength-sparkline { display: block; margin-top: 0.2rem; }
+.strength-sparkline polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.strength-find { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.65rem; color: var(--muted); font-size: 0.84rem; font-weight: 650; }
+.strength-find input { flex: 1; max-width: 16rem; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card, var(--panel)); color: var(--text); font: inherit; }
+@media (max-width: 620px) {
+  .strength-table th, .strength-table td { padding: 0.45rem 0.5rem; }
+  .strength-spark { max-width: 10rem; }
+}
+
+/* Player impact panel */
+.impact-panel { display: grid; gap: 0.75rem; padding: 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--card, var(--panel)); font-size: 0.84rem; }
+.impact-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.impact-form select, .impact-form input[type="text"], .impact-form input[type="number"] { padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 0.82rem; }
+.impact-form select { min-width: 8rem; }
+.impact-form input[type="text"] { min-width: 7rem; }
+.impact-form input[name="position"] { width: 3.5rem; min-width: auto; }
+.impact-form input[type="number"] { width: 5rem; min-width: auto; }
+.impact-submit { padding: 0.3rem 0.7rem; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 650; cursor: pointer; }
+.impact-submit:hover { opacity: 0.85; }
+.impact-outs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.impact-out-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; }
+.impact-out-info { color: var(--text); }
+.impact-playing-form { display: inline; }
+.impact-playing-btn { padding: 0.15rem 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--muted); font: inherit; font-size: 0.76rem; cursor: pointer; }
+.impact-playing-btn:hover { color: var(--ok); border-color: var(--ok); }

@@ -99,9 +99,11 @@ app.state.templates = templates
 
 from app.fantasy.db import init_db
 from app.fantasy.routes import router as fantasy_router
+from app.ratings.routes import router as ratings_router
 
 init_db()
 app.include_router(fantasy_router)
+app.include_router(ratings_router)
 
 
 @app.middleware("http")
