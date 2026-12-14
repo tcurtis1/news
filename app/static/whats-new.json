@@ -3,6 +3,19 @@
   "site": "news",
   "entries": [
     {
+      "id": "college-ratings-cfp",
+      "seq": 39,
+      "date": "2026-12-02",
+      "title": "Committee rank on the ratings page",
+      "detail": "College football ratings now show the current Playoff Committee rank next to the record. Strength of record is flipped, so a higher number is a more impressive résumé.",
+      "href": "https://news.yoyosup.com/sports/cfb/ratings",
+      "tags": [
+        "news",
+        "sports"
+      ],
+      "site": "news"
+    },
+    {
       "id": "college-strength-ratings",
       "seq": 38,
       "date": "2026-12-01",

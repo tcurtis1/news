@@ -55,7 +55,9 @@ Basketball uses the raw margin. Games against a non-D1 opponent are left out. Th
 
 **Colley.** Diagonal `2 + games played`. Off-diagonal `-(games between)`. `b = 1 + 0.5 * (wins - losses)`. Solve `Cx = b`. Do not replace a row. Ratings for a two-team league fall between 0 and 1.
 
-**SOR.** Let `R25` be the mean SRS of the 25 highest-SRS teams (or all teams if fewer than 25). For each of this team’s games, expected margin versus that opponent is `R25 - opponent_srs`. Win probability is `1 / (1 + exp(-expected_margin / scale))` with scale **14** (football) or **11** (basketball). SOR is the Poisson-binomial probability that those independent games produce **at least as many wins** as this team actually has. Value is 0 to 1.
+**SOR.** Let `R25` be the mean SRS of the 25 highest-SRS teams (or all teams if fewer than 25). For each of this team’s games, expected margin versus that opponent is `R25 - opponent_srs`. Win probability is `1 / (1 + exp(-expected_margin / scale))` with scale **14** (football) or **11** (basketball). Stored SOR is the Poisson-binomial probability that those independent games produce **at least as many wins** as this team actually has. Value is 0 to 1. The ratings page and `/api/sports/ratings` show one minus that probability, so a higher number is a more impressive record.
+
+**CFP column.** Football pages add the current Playoff Committee rank from the same ESPN poll as `/sports/cfb/top25?poll=cfp`. It is not recomputed for an earlier week. A team outside the top 25 has no rank. The column is omitted when that poll cannot be loaded.
 
 ### Required closed forms (put these in `tests/test_ratings_math.py`)
 

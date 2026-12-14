@@ -7,7 +7,8 @@ import os
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
-from app.sports import LEAGUES, has_standings, league_news_query
+from app.ratings.present import match_committee_ranks, present_sor
+from app.sports import LEAGUES, get_rankings, has_standings, league_news_query
 
 router = APIRouter(tags=["ratings"])
 
@@ -73,12 +74,41 @@ def _board(league: str, season: int | None, week: int | None, beta: int | None =
                 adjusted.append(row)
         board["rows"] = adjusted
 
+    board["committee"] = {"available": False, "label": "", "week_label": ""}
     for row in board.get("rows") or []:
         row["spark_points"] = spark_points(row.get("spark"))
+        row["sor"] = present_sor(row.get("sor"))
+        row["cfp"] = None
 
     if not board.get("notice") and not board.get("available"):
         board["notice"] = "Ratings are not ready yet. They appear after the first refresh."
     return board
+
+
+async def _attach_committee(league: str, board: dict) -> None:
+    """Current Playoff Committee rank for football. A miss leaves the column off."""
+    if league != "cfb":
+        return
+    rows = board.get("rows") or []
+    if not rows:
+        return
+    try:
+        payload = await get_rankings("cfb", "cfp")
+    except Exception:
+        return
+    data = payload.data if isinstance(getattr(payload, "data", None), dict) else {}
+    if not data.get("available"):
+        return
+    ranks = match_committee_ranks([row.get("school") or "" for row in rows], data.get("teams") or [])
+    if not ranks:
+        return
+    for row in rows:
+        row["cfp"] = ranks.get(row.get("school"))
+    board["committee"] = {
+        "available": True,
+        "label": data.get("poll_name") or "Playoff Committee",
+        "week_label": data.get("week_label") or "",
+    }
 
 
 @router.get("/sports/{league}/ratings", response_class=HTMLResponse)
@@ -87,6 +117,7 @@ async def sports_strength(request: Request, league: str, season: int | None = No
         raise HTTPException(status_code=404, detail="League not found")
     meta = LEAGUES[league]
     board = _board(league, season, week, beta)
+    await _attach_committee(league, board)
     response = request.app.state.templates.TemplateResponse(
         request,
         "sports_strength.html",
@@ -112,7 +143,9 @@ async def sports_strength(request: Request, league: str, season: int | None = No
 async def api_sports_ratings(league: str, season: int | None = None, week: int | None = None, beta: int | None = None):
     if league not in LEAGUE_SPORT:
         raise HTTPException(status_code=404, detail="League not found")
-    return JSONResponse(_board(league, season, week, beta))
+    board = _board(league, season, week, beta)
+    await _attach_committee(league, board)
+    return JSONResponse(board)
 
 
 @router.post("/sports/{league}/ratings/impact")

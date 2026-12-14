@@ -8,7 +8,7 @@
     <div>
       <p class="eyebrow">Team strength</p>
       <h1>{{ heading }}</h1>
-      <p class="muted">These are Yoyosup ratings from game scores, not the AP poll. SRS is points versus an average team. In football a win counts as 7 to 24 points, and teams outside the major group share one rating. Basketball leaves out non-Division I games.</p>
+      <p class="muted">These are Yoyosup ratings from game scores. SRS is points versus an average team. In football a win counts as 7 to 24 points, and teams outside the major group share one rating. Basketball leaves out non-Division I games. SOR runs from 0 to 1, and a higher number is a more impressive record.{% if strength.committee.available %} CFP is the current Playoff Committee rank{% if strength.committee.week_label %} ({{ strength.committee.week_label }}){% endif %}. It stays the same when you pick an earlier week.{% endif %}</p>
     </div>
     <a class="sports-scores-link" href="/sports/{{ active_league }}">Scores</a>
   </header>
@@ -119,6 +119,13 @@
                   <span>W-L</span><span class="sort-indicator" aria-hidden="true"></span>
                 </button>
               </th>
+              {% if strength.committee.available %}
+              <th scope="col" class="col-num" aria-sort="none">
+                <button type="button" class="strength-sort-btn" data-sort-key="cfp" data-sort-type="num" data-default-dir="asc">
+                  <span title="Current Playoff Committee rank. A dash means outside the top 25.">CFP</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              {% endif %}
               <th scope="col" class="col-num" aria-sort="descending">
                 <button type="button" class="strength-sort-btn is-sorted" data-sort-key="srs" data-sort-type="num" data-default-dir="desc">
                   <span>SRS</span><span class="sort-indicator" aria-hidden="true">▼</span>
@@ -146,7 +153,7 @@
               </th>
               <th scope="col" class="col-num" aria-sort="none">
                 <button type="button" class="strength-sort-btn" data-sort-key="sor" data-sort-type="num" data-default-dir="desc">
-                  <span>SOR</span><span class="sort-indicator" aria-hidden="true"></span>
+                  <span title="How hard it would be for an average top-25 team to match this record. Higher is more impressive.">SOR</span><span class="sort-indicator" aria-hidden="true"></span>
                 </button>
               </th>
             </tr>
@@ -165,6 +172,7 @@
               data-colley="{{ row.colley if row.colley is not none else '' }}"
               data-sos="{{ row.sos if row.sos is not none else '' }}"
               data-sor="{{ row.sor if row.sor is not none else '' }}"
+              data-cfp="{{ row.cfp if row.cfp is not none else '' }}"
             >
               <td class="col-rank">{{ loop.index }}</td>
               <th scope="row" class="col-team">
@@ -190,6 +198,9 @@
                 </div>
               </th>
               <td class="col-num">{% if row.wins is not none and row.losses is not none %}{{ row.wins }}-{{ row.losses }}{% else %}—{% endif %}</td>
+              {% if strength.committee.available %}
+              <td class="col-num">{% if row.cfp %}{{ row.cfp }}{% else %}—{% endif %}</td>
+              {% endif %}
               <td class="col-num col-primary"{% if unadj %} title="Unadjusted {{ '%.1f'|format(unadj.srs) }}"{% endif %}>{{ "%.1f"|format(row.srs) if row.srs is not none else "—" }}</td>
               <td class="col-num"{% if unadj %} title="Unadjusted {{ '%.1f'|format(unadj.elo) }}"{% elif row.elo_peak is not none %} title="Peak {{ '%.1f'|format(row.elo_peak) }}"{% endif %}>{{ "%.1f"|format(row.elo) if row.elo is not none else "—" }}</td>
               <td class="col-num"{% if unadj %} title="Unadjusted {{ '%.1f'|format(unadj.massey) }}"{% endif %}>{{ "%.1f"|format(row.massey) if row.massey is not none else "—" }}</td>
