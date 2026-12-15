@@ -211,11 +211,27 @@ def _records(games: list[dict], names: list[str]) -> dict[str, tuple[int, int]]:
     return {name: (wins, losses) for name, (wins, losses) in record.items()}
 
 
+def _football_mov_multiplier(margin: float, winner_elo_diff: float) -> float:
+    """FiveThirtyEight margin multiplier. Winner Elo diff includes home field.
+
+    A one-point win stays near 1. A blowout is larger, and a favorite who was
+    already far ahead gets less credit for the same margin.
+    """
+    gap = abs(margin)
+    if gap == 0:
+        return 1.0
+    denom = winner_elo_diff * 0.001 + 2.2
+    if denom < 0.5:
+        denom = 0.5
+    return math.log(gap + 1.0) * (2.2 / denom)
+
+
 def _elo(games: list[dict], sport: str) -> tuple[dict[str, float], dict[str, float]]:
     ratings: dict[str, float] = {}
     peaks: dict[str, float] = {}
     divisions: dict[str, str] = {}
     hfa = HOME_FIELD.get(sport, 0.0)
+    count_margin = sport == "football"
 
     def ensure(name: str, division: str) -> None:
         divisions.setdefault(name, division or "")
@@ -233,12 +249,16 @@ def _elo(games: list[dict], sport: str) -> tuple[dict[str, float], dict[str, flo
         hp, ap = float(game["home_points"]), float(game["away_points"])
         if hp > ap:
             score_home = 1.0
+            winner_diff = (ra + hfa) - rb
         elif hp < ap:
             score_home = 0.0
+            winner_diff = rb - (ra + hfa)
         else:
             score_home = 0.5
-        ratings[game["home"]] = ra + ELO_K * (score_home - expected_home)
-        ratings[game["away"]] = rb + ELO_K * ((1.0 - score_home) - (1.0 - expected_home))
+            winner_diff = 0.0
+        mult = _football_mov_multiplier(hp - ap, winner_diff) if count_margin else 1.0
+        ratings[game["home"]] = ra + ELO_K * mult * (score_home - expected_home)
+        ratings[game["away"]] = rb + ELO_K * mult * ((1.0 - score_home) - (1.0 - expected_home))
         peaks[game["home"]] = max(peaks[game["home"]], ratings[game["home"]])
         peaks[game["away"]] = max(peaks[game["away"]], ratings[game["away"]])
     return ratings, peaks

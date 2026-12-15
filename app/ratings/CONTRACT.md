@@ -51,6 +51,8 @@ Basketball uses the raw margin. Games against a non-D1 opponent are left out. Th
 
 **Elo.** `K = 32`. Expected score `1 / (1 + 10 ** ((rating_b - rating_a) / 400))`. Add home field to the home team’s rating before the expected score: **+55** football, **+30** basketball. Update both teams. `elo` is the final rating. `elo_peak` is the max rating that team reached after any game.
 
+Football multiplies that update by the published FiveThirtyEight margin factor: `ln(|margin| + 1) * 2.2 / (winner Elo diff * 0.001 + 2.2)`. The winner’s Elo diff includes home field, and the denominator is not allowed below 0.5. A tie keeps the factor at 1. Basketball stays win/loss only. Every team still starts at 1500 or 1200. There is no preseason prior, so the number will not match a site that carries last year’s rating.
+
 **Massey.** Off-diagonal `M_ij = -(games between i and j)`. Diagonal = games played. `b_i` = sum of margins from i’s perspective (win by 7 is +7). Replace the last row with ones and set that `b` entry to 0. Solve the square system with `numpy.linalg.lstsq`.
 
 **Colley.** Diagonal `2 + games played`. Off-diagonal `-(games between)`. `b = 1 + 0.5 * (wins - losses)`. Solve `Cx = b`. Do not replace a row. Ratings for a two-team league fall between 0 and 1.

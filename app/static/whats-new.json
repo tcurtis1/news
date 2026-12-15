@@ -3,6 +3,18 @@
   "site": "news",
   "entries": [
     {
+      "id": "college-elo-margin",
+      "seq": 40,
+      "date": "2026-12-14",
+      "title": "Football Elo counts the score",
+      "detail": "A bigger win moves a team's Elo more. Basketball Elo still counts only who won.",
+      "href": "https://news.yoyosup.com/sports/cfb/ratings",
+      "tags": [
+        "news"
+      ],
+      "site": "news"
+    },
+    {
       "id": "college-ratings-cfp",
       "seq": 39,
       "date": "2026-12-02",

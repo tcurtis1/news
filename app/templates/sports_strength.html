@@ -8,7 +8,7 @@
     <div>
       <p class="eyebrow">Team strength</p>
       <h1>{{ heading }}</h1>
-      <p class="muted">These are Yoyosup ratings from game scores. SRS is points versus an average team. In football a win counts as 7 to 24 points, and teams outside the major group share one rating. Basketball leaves out non-Division I games. SOR runs from 0 to 1, and a higher number is a more impressive record.{% if strength.committee.available %} CFP is the current Playoff Committee rank{% if strength.committee.week_label %} ({{ strength.committee.week_label }}){% endif %}. It stays the same when you pick an earlier week.{% endif %}</p>
+      <p class="muted">These are Yoyosup ratings from game scores. Football Elo moves more when the win is bigger. SRS is points versus an average team. In football a win counts as 7 to 24 points, and teams outside the major group share one rating. Basketball leaves out non-Division I games. SOR runs from 0 to 1, and a higher number is a more impressive record.{% if strength.committee.available %} CFP is the current Playoff Committee rank{% if strength.committee.week_label %} ({{ strength.committee.week_label }}){% endif %}. It stays the same when you pick an earlier week.{% endif %}</p>
     </div>
     <a class="sports-scores-link" href="/sports/{{ active_league }}">Scores</a>
   </header>
@@ -133,7 +133,7 @@
               </th>
               <th scope="col" class="col-num" aria-sort="none">
                 <button type="button" class="strength-sort-btn" data-sort-key="elo" data-sort-type="num" data-default-dir="desc">
-                  <span>Elo</span><span class="sort-indicator" aria-hidden="true"></span>
+                  <span title="Football Elo counts the margin. A bigger win moves the rating more. Every team starts even, with no preseason rating.">Elo</span><span class="sort-indicator" aria-hidden="true"></span>
                 </button>
               </th>
               <th scope="col" class="col-num" aria-sort="none">

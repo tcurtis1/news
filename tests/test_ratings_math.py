@@ -48,6 +48,22 @@ def test_elo_moves_toward_the_winner_and_tracks_peak():
     assert rows["Home"]["elo_peak"] == pytest_approx(rows["Home"]["elo"])
 
 
+def test_football_elo_counts_the_margin_and_basketball_does_not():
+    close = rate_week([_one_game(home_points=3, away_points=0)], sport="football")
+    blowout = rate_week([_one_game(home_points=40, away_points=0)], sport="football")
+    assert blowout["Home"]["elo"] > close["Home"]["elo"]
+    assert close["Away"]["elo"] > blowout["Away"]["elo"]
+    football = rate_week([_one_game()], sport="football")
+    basketball = rate_week(
+        [_one_game(home_division="d1", away_division="d1")],
+        sport="basketball",
+    )
+    # Same 10–0 game. Football's margin factor is above 1, so it moves farther.
+    assert football["Home"]["elo"] > basketball["Home"]["elo"]
+    assert basketball["Home"]["elo"] == pytest_approx(1514.622, tol=0.01)
+    assert football["Home"]["elo"] == pytest_approx(1531.554, tol=0.01)
+
+
 def test_football_srs_uses_the_published_margin_bounds():
     blowout = rate_week([_one_game(home_points=40, away_points=0)], sport="football")
     assert blowout["Home"]["srs"] == pytest_approx(12)
